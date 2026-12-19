@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WIP report (sample)</title>
+<style>
+  :root { --bg:#fafaf9; --card:#fff; --ink:#1c1917; --muted:#57534e; --line:#e7e5e4; --over:#b45309; --under:#0f766e; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#252525; --card:#2c2c2c; --ink:#e0e0e0; --muted:#b0b0b0; --line:#404040; --over:#f59e0b; --under:#2dd4bf; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.5 system-ui, sans-serif; background:var(--bg); color:var(--ink); }
+  main { max-width:1040px; margin:0 auto; padding:32px 20px 48px; }
+  h1 { font-size:26px; margin:0 0 4px; }
+  .sub { color:var(--muted); margin:0 0 24px; }
+  .tiles { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-bottom:24px; }
+  .tile { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px 16px; }
+  .tile b { display:block; font-size:22px; font-variant-numeric:tabular-nums; }
+  .tile span { color:var(--muted); font-size:13px; }
+  .wrap { overflow-x:auto; background:var(--card); border:1px solid var(--line); border-radius:10px; }
+  table { border-collapse:collapse; width:100%; min-width:760px; }
+  th, td { padding:10px 12px; text-align:right; border-bottom:1px solid var(--line); font-variant-numeric:tabular-nums; }
+  th:first-child, td:first-child { text-align:left; }
+  th { font-size:12px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); font-weight:600; }
+  tr:last-child td { border-bottom:0; }
+  .bar { height:6px; background:var(--line); border-radius:3px; margin-top:4px; }
+  .bar i { display:block; height:100%; background:var(--muted); border-radius:3px; }
+  .over { color:var(--over); font-weight:600; }
+  .under { color:var(--under); font-weight:600; }
+  .note { color:var(--muted); font-size:13px; margin-top:16px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Work in progress</h1>
+  <p class="sub">Sample data for a made-up company. Fill it from <code>pave-cookbook/queries/01-wip-open-jobs.json</code>.</p>
+  <section class="tiles" id="tiles" aria-label="Totals"></section>
+  <div class="wrap">
+    <table>
+      <thead><tr><th scope="col">Job</th><th scope="col">Contract</th><th scope="col">Budgeted cost</th><th scope="col">Cost to date</th><th scope="col">% complete</th><th scope="col">Invoiced</th><th scope="col">Over / under billed</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+  <p class="note">% complete = cost to date ÷ budgeted cost. Earned = contract × % complete. Over/under billed = invoiced − earned. Over-billed means you've billed ahead of the work; under-billed means you're carrying the job. This is a cost-to-cost management view: it ignores retainage and tax, and caps % complete at 100% on a job that's over budget. It doesn't replace your accountant's WIP schedule.</p>
+</main>
+<script>
+  // Replace JOBS with the nodes from query 01: projectedPrice, projectedCost, actualCost, invoiced.sum.
+  const JOBS = [
+    { number: '112', name: 'Kitchen remodel A',  projectedPrice: 86400,  projectedCost: 56200,  actualCost: 41300, invoiced: 75000 },
+    { number: '115', name: 'Basement finish B', projectedPrice: 124800, projectedCost: 83100,  actualCost: 22900, invoiced: 24960 },
+    { number: '117', name: 'Bath remodel C',     projectedPrice: 38900,  projectedCost: 25300,  actualCost: 24100, invoiced: 31120 },
+    { number: '118', name: 'Addition D',  projectedPrice: 212500, projectedCost: 149000, actualCost: 98700, invoiced: 106250 },
+  ];
+  const usd = n => n.toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
+  let tContract = 0, tEarned = 0, tInvoiced = 0, tCost = 0;
+  const rows = JOBS.map(j => {
+    const pct = j.projectedCost ? Math.min(j.actualCost / j.projectedCost, 1) : 0;
+    const earned = j.projectedPrice * pct;
+    const diff = j.invoiced - earned;
+    tContract += j.projectedPrice; tEarned += earned; tInvoiced += j.invoiced; tCost += j.actualCost;
+    const flag = Math.abs(diff) > j.projectedPrice * 0.1 ? (diff > 0 ? 'over' : 'under') : '';
+    const tr = document.createElement('tr');
+    const cells = [
+      `#${j.number} ${j.name}`, usd(j.projectedPrice), usd(j.projectedCost), usd(j.actualCost),
+      null, usd(j.invoiced), null,
+    ];
+    cells.forEach((c, i) => {
+      const td = document.createElement('td');
+      if (i === 4) {
+        td.textContent = Math.round(pct * 100) + '%';
+        const bar = document.createElement('div'); bar.className = 'bar';
+        const fill = document.createElement('i'); fill.style.width = (pct * 100) + '%';
+        bar.appendChild(fill); td.appendChild(bar);
+      } else if (i === 6) {
+        td.textContent = (diff >= 0 ? '+' : '−') + usd(Math.abs(diff)).replace('-', '');
+        if (flag) td.className = flag;
+      } else td.textContent = c;
+      tr.appendChild(td);
+    });
+    return tr;
+  });
+  document.getElementById('rows').append(...rows);
+  const tiles = [
+    ['Open contract value', usd(tContract)],
+    ['Earned to date', usd(tEarned)],
+    ['Invoiced to date', usd(tInvoiced)],
+    ['Net over / under billed', (tInvoiced - tEarned >= 0 ? '+' : '−') + usd(Math.abs(tInvoiced - tEarned))],
+  ];
+  document.getElementById('tiles').append(...tiles.map(([label, val]) => {
+    const d = document.createElement('div'); d.className = 'tile';
+    const b = document.createElement('b'); b.textContent = val;
+    const s = document.createElement('span'); s.textContent = label;
+    d.append(b, s); return d;
+  }));
+</script>
+</body>
+</html>

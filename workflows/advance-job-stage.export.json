@@ -1,0 +1,44 @@
+{
+  "name": "Advance job stage",
+  "isActive": false,
+  "triggerTypeId": "taskUpdated",
+  "triggerInput": {},
+  "actions": [
+    {
+      "id": "kitstagedone",
+      "name": "Task is done",
+      "typeId": "filter",
+      "input": {
+        "filter": {
+          "expression": { "=": [{ "value": "{{trigger.task.progress}}" }, { "value": "1" }] },
+          "_resolvedType": "simple"
+        }
+      },
+      "actions": [
+        {
+          "id": "kitstagepunch",
+          "name": "Final walkthrough done",
+          "typeId": "filter",
+          "input": {
+            "filter": {
+              "expression": { "contains": [{ "value": "{{trigger.task.name}}" }, { "value": "Final walkthrough" }] },
+              "_resolvedType": "simple"
+            }
+          },
+          "actions": [
+            {
+              "id": "kitstageupdate",
+              "name": "Move to Punch list",
+              "typeId": "updateJob",
+              "input": { "id": "{{trigger.job.id}}", "custom:job:Stage": "Punch list" },
+              "actions": [],
+              "customActionFields": null
+            }
+          ],
+          "customActionFields": null
+        }
+      ],
+      "customActionFields": null
+    }
+  ]
+}

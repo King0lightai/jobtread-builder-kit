@@ -1,0 +1,24 @@
+{
+  "id": "6f1d2a4e-8b3c-4d5e-9f60-1a2b3c4d5e6f",
+  "name": "Confirm before sending to a customer",
+  "description": "Asks 'Is this ready for the customer?' before any Send button runs, and makes Send buttons stand out.",
+  "version": 1,
+  "scope": { "jtOrg": "<YOUR JOBTREAD ORG ID>" },
+  "storageScope": "personal",
+  "enabled": true,
+  "css": "button.kit-send { outline: 2px solid #d97706; outline-offset: 2px; }",
+  "actions": [
+    {
+      "type": "addClass",
+      "selector": "button",
+      "match": "Send",
+      "class": "kit-send"
+    },
+    {
+      "type": "confirmBeforeAction",
+      "selector": "button.kit-send",
+      "event": "click",
+      "confirm": "Is this ready for the customer? Check the names, the amounts and the attachments."
+    }
+  ]
+}

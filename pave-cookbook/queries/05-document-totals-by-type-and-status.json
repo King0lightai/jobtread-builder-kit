@@ -1,0 +1,20 @@
+{
+  "organization": {
+    "$": { "id": "<ORG_ID>" },
+    "documents": {
+      "$": {
+        "size": 100,
+        "group": {
+          "by": ["type", "status"],
+          "aggs": {
+            "count": { "count": [] },
+            "customerTotal": { "sum": "priceWithTax" },
+            "vendorTotal": { "sum": "cost" },
+            "open": { "sum": "balance" }
+          }
+        }
+      },
+      "withValues": {}
+    }
+  }
+}

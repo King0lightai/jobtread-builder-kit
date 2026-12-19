@@ -1,0 +1,34 @@
+{
+  "job": {
+    "$": { "id": "<JOB_ID>" },
+    "budget": {
+      "_": "costItems",
+      "$": {
+        "size": 100,
+        "where": [["document", "id"], null],
+        "group": {
+          "by": [["costCode", "number"], ["costCode", "name"]],
+          "aggs": { "budgetCost": { "sum": "cost" }, "budgetPrice": { "sum": "price" } }
+        }
+      },
+      "withValues": {}
+    },
+    "billed": {
+      "_": "costItems",
+      "$": {
+        "size": 100,
+        "where": { "and": [
+          [["document", "type"], "vendorBill"],
+          [["document", "status"], "in", ["pending", "approved"]]
+        ] },
+        "group": {
+          "by": [["costCode", "number"], ["costCode", "name"]],
+          "aggs": { "actualCost": { "sum": "cost" } }
+        }
+      },
+      "withValues": {}
+    },
+    "projectedCost": {},
+    "actualCost": {}
+  }
+}

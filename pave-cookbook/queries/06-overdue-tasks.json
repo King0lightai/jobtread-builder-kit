@@ -1,0 +1,23 @@
+{
+  "organization": {
+    "$": { "id": "<ORG_ID>" },
+    "tasks": {
+      "$": {
+        "size": 100,
+        "where": { "and": [
+          ["endDate", "<", "<TODAY yyyy-mm-dd>"],
+          ["progress", "<", 1],
+          ["isGroup", false],
+          [["job", "closedOn"], null]
+        ] },
+        "sortBy": [{ "field": "endDate", "order": "asc" }]
+      },
+      "nextPage": {},
+      "nodes": {
+        "id": {}, "name": {}, "isToDo": {}, "endDate": {}, "progress": {},
+        "job": { "id": {}, "name": {} },
+        "assignedMemberships": { "nodes": { "user": { "name": {} } } }
+      }
+    }
+  }
+}

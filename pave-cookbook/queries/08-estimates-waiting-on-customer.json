@@ -1,0 +1,20 @@
+{
+  "organization": {
+    "$": { "id": "<ORG_ID>" },
+    "documents": {
+      "$": {
+        "size": 100,
+        "where": { "and": [
+          ["type", "customerOrder"],
+          ["status", "pending"],
+          ["issueDate", "<=", "<7 DAYS AGO yyyy-mm-dd>"]
+        ] },
+        "sortBy": [{ "field": "issueDate", "order": "asc" }]
+      },
+      "nodes": {
+        "id": {}, "number": {}, "name": {}, "issueDate": {}, "priceWithTax": {},
+        "job": { "name": {} }
+      }
+    }
+  }
+}

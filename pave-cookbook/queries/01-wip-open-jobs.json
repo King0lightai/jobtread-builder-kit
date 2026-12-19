@@ -1,0 +1,27 @@
+{
+  "organization": {
+    "$": { "id": "<ORG_ID>" },
+    "jobs": {
+      "$": {
+        "size": 100,
+        "where": ["closedOn", null],
+        "sortBy": [{ "field": "createdAt", "order": "desc" }]
+      },
+      "nextPage": {},
+      "nodes": {
+        "id": {},
+        "number": {},
+        "name": {},
+        "status": {},
+        "projectedPrice": {},
+        "projectedCost": {},
+        "actualCost": {},
+        "invoiced": {
+          "_": "documents",
+          "$": { "where": { "and": [["type", "customerInvoice"], ["status", "in", ["pending", "approved"]]] } },
+          "sum": { "$": "price" }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "organization": {
+    "$": { "id": "<ORG_ID>" },
+    "documents": {
+      "$": {
+        "size": 100,
+        "where": { "and": [
+          ["type", "customerInvoice"],
+          ["status", "in", ["pending", "approved"]],
+          ["balance", ">", 0]
+        ] },
+        "sortBy": [{ "field": "dueDate", "order": "asc" }]
+      },
+      "nextPage": {},
+      "nodes": {
+        "id": {}, "number": {}, "name": {}, "status": {},
+        "issueDate": {}, "dueDate": {},
+        "priceWithTax": {}, "amountPaid": {}, "balance": {},
+        "job": { "id": {}, "number": {}, "name": {} }
+      }
+    }
+  }
+}

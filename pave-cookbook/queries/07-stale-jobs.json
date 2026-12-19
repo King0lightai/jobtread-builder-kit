@@ -1,0 +1,29 @@
+{
+  "organization": {
+    "$": { "id": "<ORG_ID>" },
+    "jobs": {
+      "$": {
+        "size": 100,
+        "with": {
+          "recentLogs": {
+            "_": "dailyLogs",
+            "$": { "where": ["date", ">=", "<30 DAYS AGO yyyy-mm-dd>"] },
+            "count": {}
+          },
+          "recentComments": {
+            "_": "comments",
+            "$": { "where": ["createdAt", ">=", "<30 DAYS AGO yyyy-mm-dd>"] },
+            "count": {}
+          }
+        },
+        "where": { "and": [
+          ["closedOn", null],
+          [["recentLogs", "count"], 0],
+          [["recentComments", "count"], 0]
+        ] }
+      },
+      "nodes": { "id": {}, "number": {}, "name": {}, "createdAt": {} },
+      "withValues": {}
+    }
+  }
+}

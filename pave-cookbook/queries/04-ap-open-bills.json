@@ -1,0 +1,23 @@
+{
+  "organization": {
+    "$": { "id": "<ORG_ID>" },
+    "documents": {
+      "$": {
+        "size": 100,
+        "where": { "and": [
+          ["type", "vendorBill"],
+          ["status", "in", ["pending", "approved"]],
+          ["balance", ">", 0]
+        ] },
+        "sortBy": [{ "field": "dueDate", "order": "asc" }]
+      },
+      "nextPage": {},
+      "nodes": {
+        "id": {}, "number": {}, "dueDate": {},
+        "cost": {}, "tax": {}, "balance": {},
+        "account": { "name": {} },
+        "job": { "number": {}, "name": {} }
+      }
+    }
+  }
+}

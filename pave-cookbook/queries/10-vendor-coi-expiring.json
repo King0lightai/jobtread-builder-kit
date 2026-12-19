@@ -1,0 +1,28 @@
+{
+  "organization": {
+    "$": { "id": "<ORG_ID>" },
+    "accounts": {
+      "$": {
+        "size": 100,
+        "with": {
+          "coi": {
+            "_": "customFieldValues",
+            "$": { "where": { "and": [
+              [["customField", "name"], "<YOUR COI DATE FIELD>"],
+              ["value", "<", "<CUTOFF yyyy-mm-dd>"]
+            ] } },
+            "count": {}
+          }
+        },
+        "where": { "and": [["type", "vendor"], [["coi", "count"], ">", 0]] }
+      },
+      "nodes": {
+        "id": {}, "name": {},
+        "customFieldValues": {
+          "$": { "where": [["customField", "name"], "<YOUR COI DATE FIELD>"] },
+          "nodes": { "value": {} }
+        }
+      }
+    }
+  }
+}

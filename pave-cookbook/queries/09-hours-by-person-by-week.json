@@ -1,0 +1,17 @@
+{
+  "organization": {
+    "$": { "id": "<ORG_ID>" },
+    "timeEntries": {
+      "$": {
+        "size": 100,
+        "where": ["startedAt", ">=", "<START yyyy-mm-dd>"],
+        "expressions": { "week": { "formatDatetime": [["startedAt"], "IYYY-IW"] } },
+        "group": {
+          "by": ["week", ["user", "name"]],
+          "aggs": { "minutes": { "sum": "minutes" } }
+        }
+      },
+      "withValues": {}
+    }
+  }
+}
